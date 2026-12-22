@@ -49,9 +49,7 @@ extension FlightScene {
         applyTuning()
         markerNodes.forEach { $0.removeFromParent() }
         markerNodes = []
-        rollShown = 0
-        rollStart = nil
-        planeNode.roll = 0
+        planeNode.snap(inverted: false)
         flash = nil
         hud.fightOver = false
     }

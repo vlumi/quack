@@ -12,15 +12,26 @@ struct HangarScreen: View {
             Text("Hangar", bundle: .module)
                 .font(.custom("AvenirNext-Heavy", size: 30, relativeTo: .title))
                 .foregroundStyle(TitleScreen.ink)
-            Text("\(Int(store.career.money.rounded())) fr in the till", bundle: .module)
-                .font(.custom("AvenirNext-DemiBold", size: 16, relativeTo: .body))
-                .foregroundStyle(TitleScreen.ink.opacity(0.75))
-            VStack(spacing: 8) {
-                ForEach(Career.Upgrade.allCases, id: \.self) { upgrade in
-                    row(upgrade)
+            HStack(spacing: 20) {
+                VStack(spacing: 2) {
+                    PlaneViewer(livery: .courier)
+                        .frame(width: 230, height: 215)
+                    Text("Drag to turn", bundle: .module)
+                        .font(.custom("AvenirNext-Medium", size: 12, relativeTo: .caption))
+                        .foregroundStyle(TitleScreen.ink.opacity(0.5))
                 }
+                VStack(spacing: 12) {
+                    Text("\(Int(store.career.money.rounded())) fr in the till", bundle: .module)
+                        .font(.custom("AvenirNext-DemiBold", size: 16, relativeTo: .body))
+                        .foregroundStyle(TitleScreen.ink.opacity(0.75))
+                    VStack(spacing: 8) {
+                        ForEach(Career.Upgrade.allCases, id: \.self) { upgrade in
+                            row(upgrade)
+                        }
+                    }
+                }
+                .frame(width: 400)
             }
-            .frame(width: 440)
             MenuButton(title: Text("Back", bundle: .module), primary: false, action: close)
         }
         .padding(.vertical, 22)

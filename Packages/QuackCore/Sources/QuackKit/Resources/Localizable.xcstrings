@@ -485,6 +485,17 @@
         }
       }
     },
+    "Drag to turn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to turn"
+          }
+        }
+      }
+    },
     "Duckfight" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1581,6 +1592,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wind"
+          }
+        }
+      }
+    },
+    "Your plane. Drag to turn it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plane. Drag to turn it."
           }
         }
       }

@@ -46,7 +46,7 @@ final class ControlsAndNamesTests: XCTestCase {
         XCTAssertEqual(noon.tintAmount, 0)
         XCTAssertEqual(noon.lit(RGB(0x336699)), RGB(0x336699), "no tint by day")
         XCTAssertNotEqual(night.lit(RGB(0x336699)), RGB(0x336699))
-        XCTAssertLessThan(night.balloon(0).redComponentValue, noon.balloon(0).redComponentValue)
+        XCTAssertLessThan(night.balloon(0).r, noon.balloon(0).r)
         XCTAssertGreaterThan(night.hudInk.whiteValue, noon.hudInk.whiteValue)
         XCTAssertEqual(noon.onLayer(RGB(0x000000), 3), RGB(0x000000), "the strip has no haze")
         XCTAssertNotEqual(noon.onLayer(RGB(0x000000), 0), RGB(0x000000), "the far ridge fades")
@@ -54,16 +54,6 @@ final class ControlsAndNamesTests: XCTestCase {
 }
 
 extension SKColor {
-    fileprivate var redComponentValue: CGFloat {
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        #if canImport(UIKit)
-        getRed(&r, green: &g, blue: &b, alpha: &a)
-        #else
-        usingColorSpace(.deviceRGB)?.getRed(&r, green: &g, blue: &b, alpha: &a)
-        #endif
-        return r
-    }
-
     fileprivate var whiteValue: CGFloat {
         var w: CGFloat = 0, a: CGFloat = 0
         #if canImport(UIKit)

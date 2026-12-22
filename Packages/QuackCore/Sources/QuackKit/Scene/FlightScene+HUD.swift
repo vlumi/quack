@@ -88,7 +88,7 @@ extension FlightScene {
 
     /// One mark per balloon in its colour, one per round in the belt, for the run.
     func resetTallies() {
-        balloonTally.reset(colours: run.balloons.indices.map { look.palette.balloon($0) })
+        balloonTally.reset(colours: run.balloons.indices.map { look.palette.balloon($0).color() })
         roundTally.reset(
             colours: Array(
                 repeating: SKColor(red: 0.85, green: 0.7, blue: 0.3, alpha: 1),

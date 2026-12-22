@@ -131,9 +131,9 @@ struct Palette {
     }
 
     /// A balloon's colour, darkened as the light goes.
-    func balloon(_ index: Int) -> SKColor {
+    func balloon(_ index: Int) -> RGB {
         let base = Base.balloons[index % Base.balloons.count]
-        return lit(base).darker((1 - light) * 0.35).color()
+        return lit(base).darker((1 - light) * 0.35)
     }
 
     /// Readouts: dark ink by day, pale at night.

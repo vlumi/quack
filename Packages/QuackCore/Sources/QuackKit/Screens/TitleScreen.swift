@@ -1,8 +1,8 @@
 import QuackCore
 import SwiftUI
 
-/// The front door: the name, the two things to do, and the one setting a
-/// player needs. Drawn over the running world, which is the attract mode.
+/// The front door: the plane on a stand beside the name, the things to do,
+/// and the one setting a player needs. Drawn over the running world, which is the attract mode.
 struct TitleScreen: View {
     @ObservedObject var store: TuningStore
     let play: (Run.Mode) -> Void
@@ -10,13 +10,15 @@ struct TitleScreen: View {
     let duckfight: () -> Void
 
     var body: some View {
-        VStack(spacing: 18) {
+        HStack(spacing: 30) {
             VStack(spacing: 6) {
+                PlaneViewer(livery: .courier, zoom: 1.35)
+                    .frame(width: 260, height: 150)
                 Text("Quack Express", bundle: .module)
-                    .font(.custom("AvenirNext-Heavy", size: 44, relativeTo: .largeTitle))
+                    .font(.custom("AvenirNext-Heavy", size: 40, relativeTo: .largeTitle))
                     .foregroundStyle(TitleScreen.ink)
                 Text("A duck, a biplane, and the mail to carry.", bundle: .module)
-                    .font(.custom("AvenirNext-DemiBold", size: 16, relativeTo: .headline))
+                    .font(.custom("AvenirNext-DemiBold", size: 15, relativeTo: .headline))
                     .foregroundStyle(TitleScreen.ink.opacity(0.75))
             }
             VStack(spacing: 10) {
@@ -29,16 +31,18 @@ struct TitleScreen: View {
                 MenuButton(
                     title: Text("Duckfight", bundle: .module), primary: false, action: duckfight)
                 MenuButton(title: Text("Hangar", bundle: .module), primary: false, action: hangar)
+                Toggle(isOn: $store.tuning.invertedPitch) {
+                    Text("Invert pitch", bundle: .module)
+                        .font(.custom("AvenirNext-DemiBold", size: 16, relativeTo: .body))
+                        .foregroundStyle(TitleScreen.ink)
+                }
+                .toggleStyle(.switch)
+                .tint(TitleScreen.trim)
+                .frame(maxWidth: 240)
+                .padding(.top, 4)
+                .help(
+                    Text("Pull the thumb toward you for nose down instead of up.", bundle: .module))
             }
-            Toggle(isOn: $store.tuning.invertedPitch) {
-                Text("Invert pitch", bundle: .module)
-                    .font(.custom("AvenirNext-DemiBold", size: 16, relativeTo: .body))
-                    .foregroundStyle(TitleScreen.ink)
-            }
-            .toggleStyle(.switch)
-            .tint(TitleScreen.trim)
-            .frame(maxWidth: 240)
-            .help(Text("Pull the thumb toward you for nose down instead of up.", bundle: .module))
         }
         .padding(.vertical, 22)
         .padding(.horizontal, 40)

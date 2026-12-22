@@ -21,6 +21,11 @@ the first match).
 
 ### Unreleased (next build)
 
+- The plane is a 3D model now, drawn in the same inked cartoon from any side, lit from above with its underside in shade. It rolls smoothly when it rights itself, and so does every other plane on screen: the rival and Duckfight opponents used to flip in one frame. Turning round on the ground it swings its nose past you instead of squashing flat, and you see it from a little above, so the tops of the wings and their emblems show in level flight. The propeller stands still when the engine does: parked, out of fuel, or shot out.
+- The hangar and the title screen show your plane on a stand. It turns slowly by itself; drag it to look at it from any side.
+- Balloons and the anti-aircraft guns are 3D models too: balloons are shaded and sway on their strings, and a gun is a ring of sandbags round its mount.
+- The ground under the strip has bands of darker earth, so the bottom of the screen is no longer one flat colour.
+
 ### build 9 — 2026-09-19
 
 - Duckfight: from the title screen, host a fight or join one nearby over Wi-Fi or Bluetooth. Two to four planes on one strip, each device its own view. Rivals can fill empty seats, the anti-aircraft guns are an option, and the fight lasts one to ten minutes. Two rounds down a plane, which falls and is back at its field five seconds later; most downed when the clock runs out wins, with the standings at the end. The host's device runs the fight and the others draw its word a moment behind, so nothing stalls.

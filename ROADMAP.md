@@ -16,7 +16,8 @@ a loop and a half-loop turn, on a real iPhone and a Mac.
   with the elevators.
 - [x] Decide the plane: a cartoon Camel drawn from a livery, the duck at the
   stick. Liveries and an emblem picker come later; the seam is in.
-- [x] The roll: a part-by-part projection, top toward the camera.
+- [x] The roll: the plane is a model, drawn from any side, rolling top
+  toward the camera.
 - [x] The gun, and the balloon run to use it on.
 - [x] The tuning panel: shake the phone, or ⌥⌘T on the Mac; Copy hands the
   values back to become defaults.
