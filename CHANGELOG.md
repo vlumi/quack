@@ -21,6 +21,8 @@ the first match).
 
 ### Unreleased (next build)
 
+### build 10 — 2026-12-22
+
 - The plane is a 3D model now, drawn in the same inked cartoon from any side, lit from above with its underside in shade. It rolls smoothly when it rights itself, and so does every other plane on screen: the rival and Duckfight opponents used to flip in one frame. Turning round on the ground it swings its nose past you instead of squashing flat, and you see it from a little above, so the tops of the wings and their emblems show in level flight. The propeller stands still when the engine does: parked, out of fuel, or shot out.
 - The hangar and the title screen show your plane on a stand. It turns slowly by itself; drag it to look at it from any side.
 - Balloons and the anti-aircraft guns are 3D models too: balloons are shaded and sway on their strings, and a gun is a ring of sandbags round its mount.
