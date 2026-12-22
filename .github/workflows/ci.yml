@@ -25,13 +25,14 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
-      - name: SwiftLint
-        # Pinned to an exact version so CI and local installs agree (an unpinned
-        # `brew install` follows Homebrew's rolling latest, so a new SwiftLint
-        # release could turn CI red on untouched code). Bump SWIFTLINT_VERSION
-        # deliberately; keep AGENTS.md's documented version in step. Installed from
-        # the tagged release's portable binary rather than a brew formula URL
-        # (which is fragile across formula revisions).
+      - name: slipway copy unmodified
+        # Scripts/slipway is a pinned copy of the shared plumbing: a fix belongs
+        # upstream in slipway, then `make slipway-update` brings it here.
+        run: Scripts/slipway/check.sh
+      - name: Install SwiftLint
+        # Pinned to an exact version so CI and local installs agree (an
+        # unpinned install follows the rolling latest, so a new SwiftLint
+        # release could turn CI red on untouched code). Bump deliberately.
         env:
           SWIFTLINT_VERSION: 0.65.0
         run: |
@@ -40,16 +41,11 @@ jobs:
           unzip -o -q swiftlint.zip -d swiftlint-bin
           ./swiftlint-bin/swiftlint version | grep -qx "${SWIFTLINT_VERSION}" \
             || { echo "SwiftLint version mismatch"; exit 1; }
-          ./swiftlint-bin/swiftlint lint --strict
-      - name: swift-format
-        run: |
-          swift format lint --strict --recursive --configuration .swift-format \
-            Packages/QuackCore/Sources Packages/QuackCore/Tests Sources
-      - name: markdownlint
-        # The docs are part of the product (the release lane edits CHANGELOG.md
-        # by pattern), so they are linted like the code. Same pinned version
-        # and file set as `make lint`, via Scripts/lint-markdown.sh.
-        run: Scripts/lint-markdown.sh
+      - name: SwiftLint + swift-format + markdownlint
+        # The same `make lint` as a local run, so the paths are said once (in
+        # slipway.mk), with the pinned SwiftLint first on the PATH. The docs
+        # are linted too: the release lane edits CHANGELOG.md by pattern.
+        run: PATH="$PWD/swiftlint-bin:$PATH" make lint
 
   test:
     name: Test core logic
@@ -110,18 +106,8 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
-        run: xcodegen generate
+        run: make generate
       - name: Build macOS (no signing)
-        run: |
-          xcodebuild build \
-            -project Quack.xcodeproj \
-            -scheme Quack-macOS \
-            -destination 'platform=macOS' \
-            CODE_SIGNING_ALLOWED=NO
+        run: make build-mac
       - name: Build iOS (simulator)
-        run: |
-          xcodebuild build \
-            -project Quack.xcodeproj \
-            -scheme Quack-iOS \
-            -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO
+        run: make build-ios
