@@ -12,6 +12,10 @@ final class StripLook {
     let scenery = SKNode()
     let ground = SKShapeNode()
     let groundShade = SKShapeNode()
+    /// The earth under the shade in two darker bands that follow the surface,
+    /// so the bottom of the box is ground with some depth, not a slab.
+    private let strata = [SKShapeNode(), SKShapeNode()]
+    private static let strataDepth: [CGFloat] = [-64, -138]
     /// World-space, in front of the plane: the clouds at its depth.
     let clouds = SKNode()
     private var cloudNodes: [SKNode] = []
@@ -26,8 +30,12 @@ final class StripLook {
         clouds.zPosition = 40
         sky.zPosition = -30
         backdrop.zPosition = -20
-        for shape in [ground, groundShade] {
+        for shape in [ground, groundShade] + strata {
             shape.strokeColor = .clear
+        }
+        for (band, depth) in zip(strata, StripLook.strataDepth) {
+            band.position.y = depth
+            groundShade.addChild(band)
         }
     }
 
@@ -49,6 +57,8 @@ final class StripLook {
             scale: scale)
         ground.fillColor = palette.lit(Palette.Base.ground).lighter(0.12).color()
         groundShade.fillColor = palette.lit(Palette.Base.ground).darker(0.04).color()
+        strata[0].fillColor = palette.lit(Palette.Base.ground).darker(0.1).color()
+        strata[1].fillColor = palette.lit(Palette.Base.ground).darker(0.17).color()
         buildScenery(strip, scale: scale)
         buildClouds(run.clouds, scale: scale)
     }
@@ -135,6 +145,7 @@ final class StripLook {
         ground.path = path
         var down = CGAffineTransform(translationX: 0, y: -12)
         groundShade.path = path.copy(using: &down)
+        for band in strata { band.path = path }
     }
 
     /// A cloud as one flat shape, so its translucency is even: a poster

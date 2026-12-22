@@ -9,31 +9,23 @@ enum HazardArt {
 
     static func gunNode(scale: CGFloat, palette: Palette) -> SKNode {
         let n = SKNode()
-        let ring = SKShapeNode(
-            path: {
-                let p = CGMutablePath()
-                p.addEllipse(
-                    in: CGRect(
-                        x: -3 * scale, y: -0.6 * scale, width: 6 * scale, height: 1.8 * scale))
-                return p
-            }())
-        ring.fillColor = palette.lit(RGB(0xB8A77A)).color()
-        ring.strokeColor = palette.lit(RGB(0x6B5E3F)).color()
-        ring.lineWidth = 0.12 * scale
-        n.addChild(ring)
-        let barrel = SKShapeNode(
-            rect: CGRect(x: 0, y: -0.18 * scale, width: 2.6 * scale, height: 0.36 * scale))
+        let colours = SolidArt.Colours(of: { paint in
+            let (c, alpha) = SolidArt.common(paint)
+            return (palette.lit(c), alpha)
+        })
+        let pose = Props.pose(cameraDistance: 60)
+        n.addChild(
+            SolidArt.sprite(
+                Props.emplacement, pose: pose, reach: Props.emplacementReach,
+                pointsPerUnit: scale, colours: colours))
+        // The barrel turns in the screen's plane, so its sprite does the turning.
+        let barrel = SolidArt.sprite(
+            Props.barrel, pose: pose, reach: Props.barrelReach, pointsPerUnit: scale,
+            colours: colours)
         barrel.name = barrelName
-        barrel.fillColor = palette.lit(RGB(0x3A3F47)).color()
-        barrel.strokeColor = .clear
-        barrel.position = CGPoint(x: 0, y: 0.9 * scale)
+        barrel.position = CGPoint(x: 0, y: CGFloat(Props.pivotHeight) * scale)
         barrel.zRotation = .pi / 3
         n.addChild(barrel)
-        let mount = SKShapeNode(circleOfRadius: 0.6 * scale)
-        mount.fillColor = palette.lit(RGB(0x2E3238)).color()
-        mount.strokeColor = .clear
-        mount.position = CGPoint(x: 0, y: 0.9 * scale)
-        n.addChild(mount)
         return n
     }
 

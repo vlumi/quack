@@ -100,10 +100,6 @@ public final class FlightScene: SKScene {
     var cameraY: CGFloat = 0
     var wasFiring = false
 
-    /// The roll shown, 0 upright to 1 inverted, chasing the sim's `inverted`.
-    var rollShown: CGFloat = 0
-    var rollFrom: CGFloat = 0
-    var rollStart: TimeInterval?
     /// How long the plane takes to roll when it rights itself.
     var rollDuration: TimeInterval = 0.35
 
@@ -117,9 +113,6 @@ public final class FlightScene: SKScene {
 
     /// Scene units per metre.
     let scale: CGFloat = FlightScene.boxSize.height / FlightScene.worldHeight
-    /// Where the sun is, for the gloss: up and a little ahead.
-    private let sun = CGVector(dx: 0.33, dy: 0.94)
-
     /// The thumb overlay draws from `overlay`, which the controls keep current.
     public init(overlay: ThumbOverlayState) {
         planeNode = PlaneNode(livery: .courier, pointsPerMetre: scale)
@@ -160,8 +153,24 @@ public final class FlightScene: SKScene {
         // so holding the trigger locked out the elevator and the other way round.
         view.isMultipleTouchEnabled = true
         #endif
+        matchPixels(to: view)
         layoutHUD()
         render(at: 0)
+    }
+
+    public override func didChangeSize(_ oldSize: CGSize) {
+        if let view { matchPixels(to: view) }
+    }
+
+    /// The models are drawn at the screen's own pixels, however the box is scaled.
+    private func matchPixels(to view: SKView) {
+        #if os(iOS)
+        let density = view.contentScaleFactor
+        #else
+        let density = view.window?.backingScaleFactor ?? 2
+        #endif
+        let fit = min(view.bounds.width / size.width, view.bounds.height / size.height)
+        SolidArt.pixelScale = min(4, max(1, (fit * density * 2).rounded() / 2))
     }
 
     func applyTuning() {
@@ -191,7 +200,7 @@ public final class FlightScene: SKScene {
         }
         minimap.reset(
             strip: run.model.strip,
-            balloonColours: run.balloons.indices.map { look.palette.balloon($0) })
+            balloonColours: run.balloons.indices.map { look.palette.balloon($0).color() })
         resetTallies()
         resetHazards()
         resetSeats()
@@ -209,7 +218,7 @@ public final class FlightScene: SKScene {
         balloonNodes.forEach { $0.removeFromParent() }
         balloonNodes = run.balloons.enumerated().map { i, b in
             let n = SceneArt.balloonNode(
-                radius: CGFloat(b.radius) * scale, colour: look.palette.balloon(i))
+                radius: CGFloat(b.radius) * scale, colour: look.palette.balloon(i), sway: i)
             n.position = CGPoint(x: b.x * scale, y: b.y * scale)
             if !b.popped { balloonLayer.addChild(n) }
             return n
@@ -239,9 +248,7 @@ public final class FlightScene: SKScene {
             markerLayer.addChild(m)
             return m
         }
-        rollShown = 0
-        rollStart = nil
-        planeNode.roll = 0
+        planeNode.snap(inverted: false)
         flash = nil
     }
 
@@ -280,21 +287,16 @@ public final class FlightScene: SKScene {
         look.update(
             run, planePoints: planeNode.position, cameraY: cameraY, scale: scale, box: size)
         placeHazards(near: near)
-        placeSeats(near: near)
+        placeSeats(near: near, at: now)
         updateMarkers()
         updateHUD(at: now)
     }
 
     private func placePlane(_ plane: PlaneState, at now: TimeInterval) {
         planeNode.position = CGPoint(x: plane.x * scale, y: plane.y * scale)
-        planeNode.zRotation = CGFloat(plane.heading)
         let wrecked: Bool = { if case .wrecked = me.phase { return true } else { return false } }()
         planeNode.alpha = wrecked && Int(now * 8) % 2 == 0 ? 0.25 : 1
-        updateRoll(inverted: plane.inverted, at: now)
-        planeNode.xScale = swingScale()
-        let up = CGVector(dx: -sin(plane.heading), dy: cos(plane.heading))
-        let facing = (up.dx * sun.dx + up.dy * sun.dy) * (plane.inverted ? -1 : 1)
-        planeNode.gloss.alpha = max(0, facing) * max(0, facing) * pow(cos(planeNode.roll), 2)
+        show(me, seat: localSeat, on: planeNode, at: now)
     }
 
     /// Balloons at their lap; one that popped this frame bursts.

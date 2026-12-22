@@ -75,7 +75,7 @@ extension FlightScene {
     }
 
     /// Every other seat at its lap nearest the plane, its rounds, and its chevron.
-    func placeSeats(near: (Double) -> CGFloat) {
+    func placeSeats(near: (Double) -> CGFloat, at now: TimeInterval) {
         let strip = run.model.strip
         for (i, node) in seatNodes {
             let p = run.pilots[i]
@@ -83,8 +83,7 @@ extension FlightScene {
             seatMarkers[i]?.isHidden = true
             guard !p.down else { continue }
             node.position = CGPoint(x: near(p.plane.x), y: p.plane.y * scale)
-            node.zRotation = CGFloat(p.plane.heading)
-            node.roll = p.plane.inverted ? .pi : 0
+            show(p, seat: i, on: node, at: now)
             node.alpha = p.falling ? 0.8 : 1
             var nodes = seatBulletNodes[i] ?? []
             layoutTracers(&nodes, for: p.bullets, near: near, in: hazardLayer)

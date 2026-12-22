@@ -16,11 +16,12 @@ holds one concern:
 |---|---|---|---|
 | `Flight/` | the flight model, plane state and input, dials | `Scene/` | the SpriteKit scene, its art, hazards on screen |
 | `Ground/` | fields, landing, takeoff, taxiing | `Look/` | the sky, backdrop, strip and props for the hour |
-| `World/` | the strip, terrain, scenery, weather, seeds | `Plane/` | the biplane rig from a livery |
+| `World/` | the strip, terrain, scenery, weather, seeds | `Plane/` | models drawn to bitmaps: the plane's node, the viewer |
 | `Run/` | a run of any mode: seats, belt, tuning catalogue | `HUD/` | gauges, tallies, minimap, the published state |
 | `Courier/` | contracts, fuel, the company | `Controls/` | thumbs, keys, the overlay |
 | `Hazards/` | the guns and the rival pilot | `Screens/` | title, hangar, lobby, parked panel, the game view |
 | `Duckfight/` | the fight, its sync, roster, session, wire | `Tuning/`, `Career/`, `Net/` | the panel and store, the company store, Multipeer |
+| `Solid/` | models: convex solids, their order, a drawing from a pose; the biplane, the props | | |
 
 `Tests/QuackCoreTests` mirrors the core's folders. `Tests/QuackKitTests`
 covers the kit's logic that needs no screen: the stores, the keyboard
@@ -261,6 +262,38 @@ of the display's refresh rate.
   trees, poplars), a parallax (0.15, 0.4, 0.7), a smaller share of the
   camera's climb, and a period of the strip's length times its parallax, so a
   lap of the strip is a lap of every layer. Nothing in it can be touched.
+- **The models** (`Solid/`) — what moves is a model, not a drawing, and the
+  core turns one into flat shapes with no platform type, so it is tested
+  headless. A `Solid` is one convex piece: corners, faces turned outward, a
+  `Paint` per face, an ink width, and `Decal`s (an emblem, an eye) seen only
+  from their own side; `loft`, `rod`, `box`, `ellipsoid` and `plate` make
+  them (`Shapes.swift`). A `Model` is solids that keep their places and, for
+  each pair, a plane between them found once: across the widest gap when
+  they stand apart (`widestGap`, Gilbert's algorithm), else the least sunk
+  of their faces' own directions, allowing them a `tolerance` into each
+  other; two bare solids in one paint (struts, the wires crossing them)
+  need none. From any `Pose` (a `Rotation`, a light, a camera distance)
+  `drawing` puts the solids back to front: of two whose silhouettes (the
+  hulls of their corners) share ground on the drawing, the one on the
+  camera's side of their plane is in front; convex, so the faces turned to
+  the camera are all that shows of each. Three solids can each be behind
+  the next in a ring, usually through one that only touches another; the
+  ring is broken where the shared ground is least. No depth buffer and no
+  renderer. Parts meet at each other's skin rather than passing through
+  (struts on the wings, legs under the lower wing), since a solid through
+  another has no plane to be ordered by. A test casts rays at the plane
+  from all round and holds what is drawn on top to what is nearest.
+  The `Drawing` is parts in that order: faces as points with a paint and
+  whether they are lit, the silhouette for the ink, the seams where paints
+  meet, the decals. `Biplane` is the plane in design units, 24 to the
+  metre: a lofted fuselage with the cowl painted on it, wings from one
+  section rounded at the tips, tailplane halves, fin, struts, wires, wheels,
+  gun, windscreen, the duck's head and beak, and a propeller that is a blur
+  or two blades; `model(emblem:propTurning:)` lays the livery's emblem on
+  the fin and the wings. `Biplane.pose(heading:roll:swing:)` is how the game
+  looks at it: from a camera a little above the strip, lit from a fixed
+  sun, in the frame of a sprite that is itself turned to the heading.
+  `Props` holds the balloon, the gun's emplacement and its barrel.
 
 The numbers and shapes here are a starting point to be flown and replaced.
 
@@ -281,7 +314,8 @@ two tones (a lit band over a shaded body) and slides its props into place.
 `PropArt` draws every house, church, windmill (sails turning), hangar and
 tree as flat shapes with no outlines, trees as lozenges lit down one side. On
 the strip the ground is `groundHeight` sampled every 2 m a screen either side
-of the plane, a lit band over a shaded body; scenery stands behind its edge;
+of the plane, a lit band over a shaded body and two darker bands of earth under
+that; scenery stands behind its edge;
 a hangar sits behind each field, left of the windsock, and is not solid. The
 readouts turn pale at night. Each field is drawn by `SceneArt` at its
 elevation: a tan strip in the ground line with
@@ -322,17 +356,18 @@ crash puts the plane back at the parking spot after the wreck delay; the
 balloons and the clock stay. When the run is done, the next pull of the trigger starts
 the next one with the next seed.
 
-`PlaneNode` is the biplane as a rig built from a `Livery` (`PlaneBuilder`
-holds the paths and paints, wings from one airfoil function). Every part
-knows its height above the fuselage axis and its depth toward the camera, so
-a `roll` angle projects each part to where it belongs: side-view parts squash
-about their own line, wings and tailplane (`Planform`) are re-drawn from their
-projected corners with a mild perspective and cropped where they pass behind
-the body, struts are lines between the wings' projected corners on both sides,
-and the pilot is a sphere at head height. At 0 it is the side view, at π the
-same mirrored, which is the sim's `inverted`; the scene eases between them
-over a third of a second, top toward the camera both ways. A gloss layer's
-alpha follows the plane's attitude against a fixed sun.
+`PlaneNode` is the biplane on screen: the `Biplane` model in a `Livery`,
+drawn to a bitmap by `SolidArt` (each part's silhouette in ink, its faces in
+shade, the lit ones over them, seams, decals; about a millisecond)
+whenever it is seen from a new side, at the screen's own pixels. The sprite
+turns to the heading, so flying straight draws nothing; a roll, a swing on
+the ground, or the light moving round the plane in a loop draws it again.
+The sim's `inverted` flips at once and each node rolls after it over a third
+of a second, top toward the camera both ways, so every plane on screen rolls,
+not only the player's. A plane turning round on the ground yaws, nose toward
+the camera. The propeller stands still when the engine does: parked,
+wrecked, out of fuel, shot out or falling. `PlaneViewer` (SwiftUI) is the
+same model on a stand, turning slowly until a drag turns it by hand.
 
 The rival is a second `PlaneNode` in the rival livery, placed each frame
 with its rounds as tracers and a red chevron when off screen; a burst marks
@@ -347,7 +382,8 @@ the Mac sandbox has the network client and server entitlements. `DeviceName`
 keys a device by its name plus a random suffix, since two iPhones are both
 "iPhone", and shows the name alone.
 
-`HazardArt` draws each gun as a sandbag ring with a barrel that tracks the
+`HazardArt` draws each gun from `Props`: a ring of sandbags round a mount, and
+a barrel (its own sprite, turning in the screen's plane) that tracks the
 plane (drooping, faded, when knocked out), a muzzle puff when it fires, the
 shells as dark rounds with a short trail, and a burst where one hits; the
 status line flashes the hit, the engine going, and a gun knocked out.
@@ -377,12 +413,13 @@ the arrow keys take off and the digits pick.
 **The company** lives in `CareerStore` (UserDefaults, JSON; a career from
 another version is dropped): the scene is given the career before each
 `start` and tells `onMoneyChange` the till whenever it changes while
-parked, which the store keeps. `HangarScreen`, off the title, shows the till
-and each upgrade's level and next price, and buys.
+parked, which the store keeps. `HangarScreen`, off the title, shows the
+plane in a `PlaneViewer`, the till and each upgrade's level and next price,
+and buys.
 
 **The title screen** (`TitleScreen`, SwiftUI) sits over the scene, which
 keeps running the seeded world with inputs ignored (`FlightScene.attract`):
-the name, Courier, Balloon run or Hangar (`FlightScene.start(_:)`, which keeps the
+the plane in a `PlaneViewer` over the name, Courier, Balloon run or Hangar (`FlightScene.start(_:)`, which keeps the
 untouched run behind the title when its mode matches), and the invert-pitch
 switch, the one player setting, which `TuningStore` keeps in UserDefaults in
 every build. `GameView` holds the screen state: title, playing (a

@@ -4,26 +4,9 @@ import SpriteKit
 /// The scene's small drawings: balloons, their pop, tracer rounds and the
 /// edge chevrons. Sizes are in scene units, from the scene's metre scale.
 enum SceneArt {
-    static func balloonNode(radius r: CGFloat, colour: SKColor) -> SKNode {
+    /// A balloon from its model, swaying a little on its string, each to its own beat.
+    static func balloonNode(radius r: CGFloat, colour: RGB, sway: Int) -> SKNode {
         let n = SKNode()
-        let body = SKShapeNode(
-            ellipseIn: CGRect(x: -r, y: -r * 1.15, width: 2 * r, height: 2.3 * r))
-        body.fillColor = colour
-        body.strokeColor = SKColor(white: 0.12, alpha: 1)
-        body.lineWidth = r * 0.11
-        let knot = SKShapeNode(
-            path: {
-                let p = CGMutablePath()
-                p.addLines(between: [
-                    CGPoint(x: -r * 0.2, y: -r * 1.35), CGPoint(x: r * 0.2, y: -r * 1.35),
-                    CGPoint(x: 0, y: -r * 1.1),
-                ])
-                p.closeSubpath()
-                return p
-            }())
-        knot.fillColor = colour
-        knot.strokeColor = SKColor(white: 0.12, alpha: 1)
-        knot.lineWidth = r * 0.08
         let string = SKShapeNode(
             path: {
                 let p = CGMutablePath()
@@ -34,11 +17,25 @@ enum SceneArt {
             }())
         string.strokeColor = SKColor(white: 0.12, alpha: 0.8)
         string.lineWidth = r * 0.08
-        let shine = SKShapeNode(
-            ellipseIn: CGRect(x: -r * 0.55, y: r * 0.25, width: r * 0.35, height: r * 0.5))
-        shine.fillColor = SKColor(white: 1, alpha: 0.5)
-        shine.strokeColor = .clear
-        for c in [string, body, knot, shine] { n.addChild(c) }
+        let colours = SolidArt.Colours(of: { $0 == .balloon ? (colour, 1) : SolidArt.common($0) })
+        let body = SolidArt.sprite(
+            Props.balloon, pose: Props.pose(cameraDistance: 40), reach: Props.balloonReach,
+            pointsPerUnit: r, colours: colours)
+        let swing = SKNode()
+        swing.addChild(string)
+        swing.addChild(body)
+        n.addChild(swing)
+        let lean = 0.07, beat = 1.3 + 0.17 * Double(sway % 5)
+        swing.zRotation = -lean
+        let over = SKAction.rotate(toAngle: lean, duration: beat)
+        let back = SKAction.rotate(toAngle: -lean, duration: beat)
+        over.timingMode = .easeInEaseOut
+        back.timingMode = .easeInEaseOut
+        swing.run(
+            .sequence([
+                .wait(forDuration: 0.31 * Double(sway % 7)),
+                .repeatForever(.sequence([over, back])),
+            ]))
         return n
     }
 

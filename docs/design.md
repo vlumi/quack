@@ -366,12 +366,18 @@ the era: a fat fuselage, a rounded cowl, wide staggered airfoil wings with
 leaning struts and cross wires, a swept fin, and the duck in a fleece-rimmed
 flying helmet behind a windscreen. It is drawn from a **livery**, three colours
 and an emblem on the fin, so every company, rival and Duckfight opponent is a
-data change; the player's own livery and emblem become a picker later. The
-finish has enamel gloss that catches the sun by attitude, so it sweeps through
-a loop and vanishes inverted. When the plane rights itself the drawing rolls,
-top toward the camera, drawn part by part with each surface at its real height
-and a mild perspective, so the far wing tucks behind the body and the near one
-crosses in front. A flat squash was tried first and looked like paper. A
+data change; the player's own livery and emblem become a picker later. When the plane rights itself the drawing rolls,
+top toward the camera. A flat squash was tried first and looked like paper;
+then a rig drawn part by part, each surface projected from its real height,
+which rolled well but could only roll. Since 2026-12-22 the plane is a
+**model**: convex solids in the core, put in order by the planes between
+them and drawn as inked flat shapes in two tones, so it is the same cartoon
+from any side: the roll, a real swing round on the ground, the camera a
+little above the strip. SceneKit inside the SpriteKit scene was tried for it
+and dropped: its node cannot be anti-aliased, and jagged edges beside inked
+vector art looked like a different game. The two tones (lit, and shade
+leaning violet) replaced the enamel gloss. Balloons and the guns are models
+the same way. A
 flapping scarf is a later detail.
 
 ## Name

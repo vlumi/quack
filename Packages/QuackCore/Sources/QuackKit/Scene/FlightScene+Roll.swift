@@ -1,40 +1,35 @@
 import QuackCore
 import SpriteKit
 
-/// The drawing's roll and swing, easing after the sim's instant flips.
+/// What the plane's drawing is told, and the fields' places.
 extension FlightScene {
-    /// The sim flips instantly; the drawing rolls, top toward the camera, with a
-    /// little easing, and rolls back the same way in reverse. On the ground a
-    /// plane never rolls: it swings round (`swingScale`), so the drawing snaps.
-    func updateRoll(inverted: Bool, at now: TimeInterval) {
-        let target: CGFloat = inverted ? 1 : 0
-        if me.phase.isOnGround {
-            rollShown = target
-            rollStart = nil
-        }
-        if rollShown != target && rollStart == nil {
-            rollStart = now
-            rollFrom = rollShown
-        }
-        if let start = rollStart {
-            let t = min(1, (now - start) / rollDuration)
-            let eased = t < 0.5 ? 2 * t * t : 1 - pow(-2 * t + 2, 2) / 2
-            rollShown = rollFrom + (target - rollFrom) * CGFloat(eased)
-            if t >= 1 {
-                rollShown = target
-                rollStart = nil
-            }
-        }
-        planeNode.roll = rollShown * .pi
+    /// A seat's plane as the sim has it. On the ground a plane never rolls:
+    /// it swings round, so its drawing stands upright or inverted at once.
+    func show(_ pilot: Pilot, seat: Int, on node: PlaneNode, at now: TimeInterval) {
+        if pilot.phase.isOnGround { node.snap(inverted: pilot.plane.inverted) }
+        node.show(
+            pilot.plane, swing: swing(of: pilot), propTurning: propTurning(pilot, seat: seat),
+            at: now, rollDuration: rollDuration)
     }
 
-    /// A plane swinging round on the ground is drawn narrowing to edge-on and
-    /// widening again mirrored: a yaw seen from the side. The sim flips its
-    /// facing at the end, where a mirrored drawing and a flipped one look the same.
-    func swingScale() -> CGFloat {
-        guard case .taxiing(let steps, _) = me.phase, case .turn(let elapsed) = steps.first
-        else { return 1 }
-        return CGFloat(cos(.pi * min(1, elapsed / max(0.01, tuning.landing.turnTime))))
+    /// How far round a plane swinging on the ground has come, in radians: a
+    /// yaw, nose toward the camera. The sim flips its facing at the end,
+    /// where half a turn and a flipped plane look the same.
+    func swing(of pilot: Pilot) -> CGFloat {
+        guard case .taxiing(let steps, _) = pilot.phase, case .turn(let elapsed) = steps.first
+        else { return 0 }
+        let t = min(1, elapsed / max(0.01, tuning.landing.turnTime))
+        return CGFloat(.pi * (t < 0.5 ? 2 * t * t : 1 - pow(-2 * t + 2, 2) / 2))
+    }
+
+    /// The propeller stands still when the engine does: parked, wrecked, out
+    /// of fuel, shot out, or falling.
+    func propTurning(_ pilot: Pilot, seat: Int) -> Bool {
+        switch pilot.phase {
+        case .parked, .wrecked: return false
+        default: break
+        }
+        return run.engineRunning(at: seat) && !run.engineShotOut(at: seat) && !pilot.falling
     }
 
     /// Each field at its lap nearest the plane. The approach guides are for
