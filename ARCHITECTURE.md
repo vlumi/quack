@@ -288,7 +288,7 @@ of the display's refresh rate.
   meet, the decals. `Biplane` is the plane in design units, 24 to the
   metre: a lofted fuselage with the cowl painted on it, wings from one
   section rounded at the tips, tailplane halves, fin, struts, wires, wheels,
-  gun, windscreen, the duck's head and beak, and a propeller that is a blur
+  gun, windscreen, the duck's head and broad flat bill, and a propeller that is a blur
   or two blades; `model(emblem:propTurning:)` lays the livery's emblem on
   the fin and the wings. `Biplane.pose(heading:roll:swing:)` is how the game
   looks at it: from a camera a little above the strip, lit from a fixed

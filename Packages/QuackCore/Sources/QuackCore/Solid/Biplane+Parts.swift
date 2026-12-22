@@ -79,10 +79,29 @@ extension Biplane {
                 return r.y > 2 || (r.x < -3 && r.y > -7)
             }
             .with(decals: eyes)
-        let beak = Solid.rod(
-            from: c + Vec3(7.5, -3.5, 0), to: c + Vec3(20, -4, 0), radius: 4.2, endRadius: 0.4,
-            sides: 8, paint: .beak, ink: 1)
-        return [head, beak]
+        return [head, bill(from: c)]
+    }
+
+    /// A duck's bill: broad and flat, widest past the base, round at the
+    /// tip, with two nostrils on top. Each ring is how far out from the
+    /// head's middle, how far below it, and half its height and width.
+    static func bill(from c: Vec3) -> Solid {
+        let rings: [[Double]] = [
+            [7.5, -3.4, 3.3, 5.5], [11, -3.7, 2.7, 6], [14.5, -4, 2.1, 5.9], [16.5, -4.2, 1.5, 5],
+            [17.6, -4.3, 0.8, 3],
+        ]
+        let nostrils = [-1.0, 1.0].map { side in
+            Decal.disc(
+                at: c + Vec3(10.5, -0.75, side * 1.7), u: Vec3(0, 0, 1), v: Vec3(1, 0, 0),
+                radius: 0.6, paint: .ink, sides: 8)
+        }
+        return Solid.loft(
+            rings.map {
+                Solid.ring(
+                    at: c + Vec3($0[0], $0[1], 0), u: Vec3(0, 0, $0[3]), v: Vec3(0, $0[2], 0),
+                    sides: 12)
+            }, paint: .beak, ink: 1
+        ).with(decals: nostrils)
     }
 
     // MARK: Emblems
