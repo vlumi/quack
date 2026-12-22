@@ -12,7 +12,8 @@ hold-for-power is not fun, stop and rethink before building anything on it.
 The repo is fully independent and self-contained: it shares no code or
 packages with any other project. Its *shape* is the sibling games' (Donpa
 Squad, Skid Jam) on purpose — Makefile, scripts, release lane, CI — so
-anything better here should be improved there too, or not at all.
+anything better here should be improved there too, or not at all. The
+plumbing itself is shared: slipway (see Conventions).
 
 ## Where things are documented
 
@@ -34,7 +35,14 @@ into the prose above it.
 
 - **Toolchain:** Xcode + Swift 6, **XcodeGen** (`.xcodeproj` generated,
   gitignored, never committed). `make` for everything — run `make` to list
-  targets. The team ID IS committed in `project.yml` (not a secret; the release
+  targets. The shared targets (generate, build, test, lint, format, the
+  release lane, the App Store sync) come from
+  [slipway](https://github.com/vlumi/slipway), a pinned copy in
+  `Scripts/slipway/` configured by `slipway.yml`. **Never edit the copy**: CI
+  fails if it differs from the version it records. A fix goes into slipway,
+  is released there, and comes back with `make slipway-update V=vX.Y.Z`. To
+  extend a slipway target, add a prerequisite in the Makefile; never redefine
+  it. The team ID IS committed in `project.yml` (not a secret; the release
   lane's headless automatic signing needs it).
 - **Bundle id:** `fi.misaki.quack`, registered on App Store Connect for iOS and
   macOS as one **Universal Purchase**. App name "Quack Express", subtitle
