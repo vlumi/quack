@@ -21,6 +21,8 @@ the first match).
 
 ### Unreleased (next build)
 
+- A new app icon: the courier plane drawn from its 3D model, climbing over the hills with the duck at the stick.
+
 ### build 10 — 2026-12-22
 
 - The plane is a 3D model now, drawn in the same inked cartoon from any side, lit from above with its underside in shade. It rolls smoothly when it rights itself, and so does every other plane on screen: the rival and Duckfight opponents used to flip in one frame. Turning round on the ground it swings its nose past you instead of squashing flat, and you see it from a little above, so the tops of the wings and their emblems show in level flight. The propeller stands still when the engine does: parked, out of fuel, or shot out.
