@@ -181,9 +181,12 @@ public struct GameView: View {
         // surface. The thumb pads draw over everything, bars included.
         view.ignoresSafeArea().background(frame.ignoresSafeArea())
             .overlay(
-                ThumbOverlay(state: overlay, pitchInverted: tuning.tuning.invertedPitch)
-                    .ignoresSafeArea()
-                    .opacity(screen == .playing && !hud.parked ? 1 : 0))
+                ThumbOverlay(
+                    state: overlay, pitchInverted: tuning.tuning.invertedPitch,
+                    labelled: hud.briefing
+                )
+                .ignoresSafeArea()
+                .opacity(screen == .playing ? 1 : 0))
         #endif
     }
 }

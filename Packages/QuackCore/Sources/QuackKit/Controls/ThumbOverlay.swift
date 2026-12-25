@@ -26,6 +26,8 @@ public final class ThumbOverlayState: ObservableObject {
 struct ThumbOverlay: View {
     @ObservedObject var state: ThumbOverlayState
     var pitchInverted = false
+    /// Say what each pad does, for a pilot about to take off.
+    var labelled = false
 
     private let ink = Color(red: 0.12, green: 0.12, blue: 0.12)
 
@@ -93,6 +95,33 @@ struct ThumbOverlay: View {
         chevron(
             &context, at: CGPoint(x: origin.x, y: origin.y + down + 14), pointingUp: false,
             lit: downLit, rest: rest)
+        if labelled {
+            let text =
+                pitchInverted
+                ? Text("Push up to climb", bundle: .module)
+                : Text("Pull down to climb", bundle: .module)
+            caption(&context, text, at: CGPoint(x: origin.x, y: origin.y - up - 40), size: size)
+        }
+    }
+
+    /// A caption centred at `p`, on a pale lozenge so it reads over the world,
+    /// kept inside the screen.
+    private func caption(
+        _ context: inout GraphicsContext, _ text: Text, at p: CGPoint, size: CGSize
+    ) {
+        let resolved = context.resolve(
+            text.font(.custom("AvenirNext-DemiBold", size: 14, relativeTo: .footnote))
+                .foregroundColor(ink))
+        let measured = resolved.measure(in: size)
+        let half = measured.width / 2 + 10
+        let x = min(max(p.x, half + 6), size.width - half - 6)
+        let plate = CGRect(
+            x: x - half, y: p.y - measured.height / 2 - 4, width: 2 * half,
+            height: measured.height + 8)
+        context.fill(
+            Path(roundedRect: plate, cornerRadius: plate.height / 2),
+            with: .color(.white.opacity(0.7)))
+        context.draw(resolved, at: CGPoint(x: x, y: p.y))
     }
 
     private func chevron(
@@ -123,5 +152,10 @@ struct ThumbOverlay: View {
         let dot = ring.insetBy(dx: r - 4, dy: r - 4)
         context.fill(
             Path(ellipseIn: dot), with: .color(ink.opacity((state.firing ? 0.95 : 0.6) * rest)))
+        if labelled {
+            caption(
+                &context, Text("Hold to fire", bundle: .module),
+                at: CGPoint(x: origin.x, y: origin.y - r - 20), size: size)
+        }
     }
 }

@@ -738,6 +738,17 @@
         }
       }
     },
+    "Hold to fire" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold to fire"
+          }
+        }
+      }
+    },
     "Host a fight" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1002,6 +1013,17 @@
         }
       }
     },
+    "Pull down to climb" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull down to climb"
+          }
+        }
+      }
+    },
     "Pull the thumb toward you for nose down instead of up." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1009,6 +1031,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pull the thumb toward you for nose down instead of up."
+          }
+        }
+      }
+    },
+    "Push up to climb" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push up to climb"
           }
         }
       }
@@ -1405,6 +1438,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Take off"
+          }
+        }
+      }
+    },
+    "Take off the other way" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take off the other way"
           }
         }
       }

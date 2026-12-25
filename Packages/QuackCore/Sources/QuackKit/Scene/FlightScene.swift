@@ -348,6 +348,7 @@ public final class FlightScene: SKScene {
     #if os(iOS)
     public override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         for t in touches { controls.began(t, in: self) }
+        if hud.parked { hud.nudges += 1 }
     }
     public override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         for t in touches { controls.moved(t, in: self) }

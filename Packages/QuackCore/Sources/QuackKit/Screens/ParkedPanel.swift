@@ -15,19 +15,27 @@ struct ParkedPanel: View {
                     .font(.custom("AvenirNext-DemiBold", size: 15, relativeTo: .body))
                     .foregroundStyle(TitleScreen.ink.opacity(0.8))
             } else if !state.board.isEmpty {
-                HStack(spacing: 8) {
+                // One over the other: side by side they reach under the thumb pads on a phone.
+                VStack(spacing: 6) {
                     ForEach(state.board.indices, id: \.self) { i in
                         card(state.board[i], picked: i == state.chosen) { pick(i) }
                     }
                 }
+                .fixedSize(horizontal: true, vertical: false)
             }
             HStack(spacing: 10) {
-                SmallButton(title: Text(verbatim: "◀ ") + Text("Take off", bundle: .module)) {
-                    takeOff(-1)
+                if way > 0 { otherWay }
+                Button {
+                    takeOff(way)
+                } label: {
+                    way > 0
+                        ? Text("Take off", bundle: .module) + Text(verbatim: "  ▶")
+                        : Text(verbatim: "◀  ") + Text("Take off", bundle: .module)
                 }
-                SmallButton(title: Text("Take off", bundle: .module) + Text(verbatim: " ▶")) {
-                    takeOff(1)
-                }
+                .buttonStyle(TakeOffButtonStyle())
+                .modifier(Pulse(beats: Double(state.nudges)))
+                .animation(.easeInOut(duration: 0.4), value: state.nudges)
+                if way < 0 { otherWay }
             }
         }
         .padding(.vertical, 12)
@@ -36,6 +44,14 @@ struct ParkedPanel: View {
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(TitleScreen.ink.opacity(0.25), lineWidth: 1.5))
+    }
+
+    /// Toward the job's destination, or the way the plane faces.
+    private var way: Double { state.takeOffWay < 0 ? -1 : 1 }
+
+    private var otherWay: some View {
+        SmallButton(title: Text(verbatim: way > 0 ? "◀" : "▶")) { takeOff(-way) }
+            .accessibilityLabel(Text("Take off the other way", bundle: .module))
     }
 
     private func job(_ c: Contract) -> String {
@@ -54,8 +70,9 @@ struct ParkedPanel: View {
                     .font(.custom("AvenirNext-DemiBold", size: 13, relativeTo: .caption))
                     .opacity(0.8)
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, 6)
             .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity)
             .foregroundStyle(picked ? Color.white : TitleScreen.ink)
             .background(
                 picked ? TitleScreen.trim : TitleScreen.ink.opacity(0.08),
@@ -88,5 +105,37 @@ private struct SmallButtonStyle: ButtonStyle {
             .background(TitleScreen.trim, in: Capsule())
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// The one thing to press on the ground, so it is the biggest thing there.
+private struct TakeOffButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.custom("AvenirNext-Bold", size: 22, relativeTo: .title3))
+            .padding(.vertical, 12)
+            .padding(.horizontal, 34)
+            .foregroundStyle(Color.white)
+            .background(TitleScreen.trim, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// Swells and settles once for each whole beat counted.
+private struct Pulse: GeometryEffect {
+    var beats: Double
+
+    var animatableData: Double {
+        get { beats }
+        set { beats = newValue }
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let k = 1 + 0.14 * abs(sin(beats * .pi))
+        let t = CGAffineTransform(translationX: size.width / 2, y: size.height / 2)
+            .scaledBy(x: k, y: k)
+            .translatedBy(x: -size.width / 2, y: -size.height / 2)
+        return ProjectionTransform(t)
     }
 }

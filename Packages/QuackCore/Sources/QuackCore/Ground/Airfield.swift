@@ -56,6 +56,10 @@ public struct LandingTuning: Equatable, Sendable {
     public var turnTime: Double = 1
     /// Seconds a broken undercarriage keeps the plane on the ground.
     public var repairTime: Double = 3
+    /// After lifting off the plane climbs out by itself: degrees above the
+    /// horizon, and for how many seconds, unless the pilot takes the stick first.
+    public var climbOutAngle: Double = 20
+    public var climbOutTime: Double = 1.5
     /// Seconds a wreck stays on screen before the plane is back on the field.
     public var wreckTime: Double = 1.5
     /// Metres from the wheels to the plane's centre.
@@ -87,13 +91,16 @@ public enum FlightPhase: Equatable, Sendable {
     case taxiing(steps: [TaxiStep], thenTakeoff: Bool)
     /// On the ground, throttle open, accelerating to take off.
     case takeoffRoll
+    /// Just off the ground and climbing by itself; the pilot's from the moment
+    /// they move the stick, or when `remaining` runs out.
+    case climbOut(remaining: Double)
     /// Crashed; back on the field when `remaining` runs out.
     case wrecked(remaining: Double)
 
     public var isOnGround: Bool {
         switch self {
         case .rollout, .parked, .taxiing, .takeoffRoll: return true
-        case .flying, .approach, .goAround, .wrecked: return false
+        case .flying, .approach, .goAround, .climbOut, .wrecked: return false
         }
     }
 }

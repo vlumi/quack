@@ -99,6 +99,8 @@ public struct AirfieldModel: Equatable, Sendable {
         switch phase {
         case .flying, .approach, .goAround:
             return advanceInAir(&s, &phase, input: input, dt: dt)
+        case .climbOut(let remaining):
+            return climbOut(&s, &phase, remaining: remaining, input: input, dt: dt)
         case .rollout(let repair):
             return roll(&s, &phase, repair: repair, dt: dt)
         case .parked(let repair):
@@ -136,6 +138,26 @@ public struct AirfieldModel: Equatable, Sendable {
             phase = .approach(aim: aim)
             return .assistEngaged
         }
+        return nil
+    }
+
+    /// The first moments after the wheels leave: the plane steers itself to
+    /// the climb-out angle, so a pilot who does nothing still clears the
+    /// field. Any elevator takes it back at once.
+    private func climbOut(
+        _ s: inout PlaneState, _ phase: inout FlightPhase, remaining: Double, input: PlaneInput,
+        dt: Double
+    ) -> FlightEvent? {
+        guard input.pitch == 0, remaining > 0 else {
+            phase = .flying
+            return advanceInAir(&s, &phase, input: input, dt: dt)
+        }
+        var hands = input
+        let short = radians(landing.climbOutAngle) - s.pathAngle
+        hands.pitch = max(-1, min(1, short / (flight.tuning.pitchRate * dt)))
+        flyInWind(&s, dt: dt) { $0 = flight.advance($0, input: hands, dt: dt) }
+        if clearance(s) <= 0 { return touchGround(&s, &phase) }
+        phase = .climbOut(remaining: remaining - dt)
         return nil
     }
 

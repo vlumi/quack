@@ -133,7 +133,7 @@ final class AirfieldLandingTests: AirfieldTestCase {
             if let e = short.advance(&s, &phase, input: PlaneInput(power: true, takeOff: 1)) {
                 events.append(e)
             }
-            if phase == .flying { break }
+            if !phase.isOnGround { break }
         }
         XCTAssertEqual(events, [.liftoff])
         XCTAssertLessThan(s.x, field.end - 10, "lifts off with field to spare")

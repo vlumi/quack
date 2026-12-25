@@ -55,7 +55,7 @@ public struct FightSnapshot: Equatable, Sendable {
                 switch p.phase {
                 case .parked: doing = .parked
                 case .wrecked: doing = .wrecked
-                case .flying, .approach, .goAround: doing = .flying
+                case .flying, .approach, .goAround, .climbOut: doing = .flying
                 default: doing = .onGround
                 }
             }

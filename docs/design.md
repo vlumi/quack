@@ -19,7 +19,8 @@ the property to keep: **few inputs, endless technique, nothing to author.**
   menu moment: the field's jobs are cards and take-off is two buttons, left
   and right (2026-09-16), after pull-to-take-off, push-to-turn and
   trigger-to-pick proved three hidden verbs on controls meant for flying.
-  Once rolling, the plane lifts off by itself at rotate speed. Difficulty lives in the generated world
+  Once rolling, the plane lifts off by itself at rotate speed and climbs out
+  by itself for a moment before the stick is the pilot's. Difficulty lives in the generated world
   (shorter fields, wind, more guns), never in the controls.
 - **No content authoring.** Terrain, fields, contracts, weather and enemy
   placement are generated from a seed. Graphics are line art, silhouettes,
@@ -152,6 +153,19 @@ clock does not stop for any of it.
 Taking off is the other half: parked, pull up and the plane rolls with the
 throttle open the way it is facing, and lifts off once it is fast enough and
 the stick is back. Running off the end is a crash.
+
+**The ground says what to press** (2026-12-25). Coming back after three
+months, taking off was not obvious: the pads vanished while parked, two equal
+buttons asked for a direction before there was a reason to care, and nothing
+said which way the stick goes. So there is one big take-off button, pointing
+toward the job's destination (the way the plane faces without one), with a
+small one for the other way. The pads stay on screen with captions ("Pull
+down to climb", "Hold to fire") every time until the plane is flying, and a
+thumb on them while parked makes the button swell, since the stick still does
+not take off. After lift-off the plane climbs out by itself for a second and
+a half, so a pilot who does nothing clears the field; any elevator takes it
+back at once. A how-to-fly card was left for later, to see whether this is
+enough.
 
 **Choosing the direction is a taxi, never a warp.** Parked, a push swings the
 plane round on the spot; if there would not be room to take off the other

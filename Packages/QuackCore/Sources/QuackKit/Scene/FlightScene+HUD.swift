@@ -49,6 +49,20 @@ extension FlightScene {
     public func takeOff(direction: Double) { takeOffRequest = direction }
     public func pick(_ index: Int) { run.pick(index) }
 
+    /// Whether the plane is parked, which way it would go, and whether the
+    /// pads should still say what they do.
+    private func publishGround() {
+        var parked = false
+        if case .parked(let repair) = me.phase, repair == 0 { parked = !attract }
+        if hud.parked != parked { hud.parked = parked }
+        let way = run.takeOffWay(for: me.plane)
+        if hud.takeOffWay != way { hud.takeOffWay = way }
+        var leaving = me.phase.isOnGround
+        if case .climbOut = me.phase { leaving = true }
+        let briefing = leaving && !attract
+        if hud.briefing != briefing { hud.briefing = briefing }
+    }
+
     /// Keep the SwiftUI layer's view of the run current, touching it only on a change.
     func publishHUD() {
         if run.mode == .duckfight {
@@ -63,13 +77,7 @@ extension FlightScene {
             }
             if hud.standings != standings { hud.standings = standings }
         }
-        let parked: Bool
-        if case .parked(let repair) = me.phase, repair == 0, !attract {
-            parked = true
-        } else {
-            parked = false
-        }
-        if hud.parked != parked { hud.parked = parked }
+        publishGround()
         if hud.board != run.offers { hud.board = run.offers }
         if hud.chosen != run.chosenOffer { hud.chosen = run.chosenOffer }
         if hud.carrying != run.contract { hud.carrying = run.contract }

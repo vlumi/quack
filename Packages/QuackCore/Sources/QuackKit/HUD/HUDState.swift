@@ -6,6 +6,13 @@ import QuackCore
 @MainActor
 public final class HUDState: ObservableObject {
     @Published public var parked = false
+    /// The way the big take-off button goes: 1 right, -1 left.
+    @Published public var takeOffWay: Double = 1
+    /// Counts touches on the flying controls while parked, which do nothing
+    /// there; the take-off button answers each one.
+    @Published public var nudges = 0
+    /// On the ground or just off it: the thumb pads say what they do.
+    @Published public var briefing = false
     @Published public var board: [Contract] = []
     @Published public var chosen = 0
     @Published public var carrying: Contract?
