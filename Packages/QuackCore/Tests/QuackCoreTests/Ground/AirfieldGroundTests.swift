@@ -40,6 +40,51 @@ final class AirfieldGroundTests: AirfieldTestCase {
         XCTAssertTrue(field.contains(s.x))
     }
 
+    /// A plane that has just rolled to lift-off, hands off.
+    private func liftedOff() -> (PlaneState, FlightPhase) {
+        var s = model.parkingSpot
+        var phase = FlightPhase.parked(repair: 0)
+        _ = model.advance(&s, &phase, input: PlaneInput(power: true, takeOff: 1))
+        fly(&s, &phase, input: PlaneInput(power: true), seconds: 30) { _, p in p != .takeoffRoll }
+        return (s, phase)
+    }
+
+    func testAfterLiftOffThePlaneClimbsOutByItselfThenHandsOver() {
+        var (s, phase) = liftedOff()
+        XCTAssertEqual(phase, .climbOut(remaining: model.landing.climbOutTime))
+        XCTAssertFalse(phase.isOnGround)
+        let ground = s.y
+        let events = fly(&s, &phase, input: PlaneInput(power: true), seconds: 10) { _, p in
+            p == .flying
+        }
+        XCTAssertEqual(events, [], "nothing to report: it just climbs")
+        XCTAssertEqual(phase, .flying)
+        XCTAssertEqual(
+            s.pathAngle, model.radians(model.landing.climbOutAngle), accuracy: 0.02,
+            "handed over at the climb-out angle")
+        XCTAssertGreaterThan(s.y - ground, 8, "well clear of the field")
+        XCTAssertGreaterThan(s.speed, model.flight.tuning.stallSpeed + 2, "and not near a stall")
+        XCTAssertTrue(s.upright)
+    }
+
+    func testTheStickTakesTheClimbOutBackAtOnce() {
+        var (s, phase) = liftedOff()
+        fly(&s, &phase, input: PlaneInput(power: true), seconds: 0.2)
+        guard case .climbOut = phase else { return XCTFail("still climbing out") }
+        _ = model.advance(&s, &phase, input: PlaneInput(pitch: -0.3, power: true))
+        XCTAssertEqual(phase, .flying, "any elevator is the pilot's")
+    }
+
+    func testClimbingOutToTheLeftClimbsToo() {
+        var s = PlaneState(x: field.end - 6, y: gear, heading: .pi, speed: 0, inverted: true)
+        var phase = FlightPhase.takeoffRoll
+        fly(&s, &phase, input: PlaneInput(power: true), seconds: 30) { _, p in p == .flying }
+        XCTAssertEqual(s.direction, -1)
+        XCTAssertEqual(
+            s.pathAngle, model.radians(model.landing.climbOutAngle), accuracy: 0.02)
+        XCTAssertTrue(s.upright)
+    }
+
     func testRollingOffTheEndOfTheFieldIsACrash() {
         // Rolling from too near the end to reach rotate speed before it.
         var s = PlaneState(x: field.end - 8, y: gear, heading: 0, speed: 0)

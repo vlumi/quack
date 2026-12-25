@@ -38,7 +38,7 @@ extension FlightScene {
     func placeFields(near: (Double) -> CGFloat) {
         let inTheAir: CGFloat
         switch me.phase {
-        case .flying, .approach, .goAround: inTheAir = 1
+        case .flying, .approach, .goAround, .climbOut: inTheAir = 1
         default: inTheAir = 0
         }
         for (node, field) in zip(fieldNodes, run.model.strip.airfields) {

@@ -71,7 +71,7 @@ of the display's refresh rate.
   `FlightModel`, which only knows the air. An `Airfield` is a stretch of
   ground at an `elevation`; `LandingTuning` its dials; `FlightPhase` is flying, approach
   (assist, carrying its aim point), go-around, rollout, parked, taxiing (a plan
-  of `TaxiStep`s: swing round, taxi to x), takeoff roll or wrecked, and each
+  of `TaxiStep`s: swing round, taxi to x), takeoff roll, climb-out or wrecked, and each
   step returns a `FlightEvent` when something happens. `wind` is the air's
   speed along the strip up high and `windTuning` how it fades toward the
   ground (`wind(at:)` is the wind at the plane's height). In the air the
@@ -98,7 +98,9 @@ of the display's refresh rate.
   first if there is not `takeoffRoom` that way; facing the other way it
   swings round, taxiing out to room first if needed. The stick and the
   trigger do nothing on the ground, and taxiing ignores everything. The roll
-  lifts off by itself at rotate speed; the field's end is a crash. Heights for the cone and the flare are measured from the field's
+  lifts off by itself at rotate speed, and for `climbOutTime` after that the
+  plane steers itself to `climbOutAngle`, handing over early the moment the
+  pilot moves the stick; the field's end is a crash. Heights for the cone and the flare are measured from the field's
   elevation; everywhere else the plane meets the strip's `groundHeight`, so a
   hillside is a crash and the ground roll follows the shelf. The air half is
   `AirfieldModel.swift`, the ground half `AirfieldModel+Ground.swift`.
@@ -404,11 +406,16 @@ guns and duration, and starts; the `FightSession` lives in `GameView` with a
 the lobby with the reason.
 
 **The parked panel** (`ParkedPanel`, SwiftUI) sits at the bottom while the
-plane is parked: the board's jobs as cards (`FlightScene.pick`) and two
-take-off buttons (`FlightScene.takeOff(direction:)`, handed to the next
-step's input). The scene publishes what it needs through `HUDState`,
-touched only on a change. The thumb overlay hides while parked; on the Mac
-the arrow keys take off and the digits pick.
+plane is parked: the board's jobs as cards, one over the other so they stay
+clear of the thumb pads (`FlightScene.pick`), one big take-off button going
+`Run.takeOffWay` (toward the job's destination, else the way the plane
+faces) and a small one for the other way (`FlightScene.takeOff(direction:)`,
+handed to the next step's input). The scene publishes what it needs through
+`HUDState`, touched only on a change. The thumb pads stay up while parked
+and, until the climb-out hands over, carry captions saying what they do; a
+touch on them while parked does nothing in the sim and makes the take-off
+button swell (`HUDState.nudges`). On the Mac the arrow keys take off and
+the digits pick.
 
 **The company** lives in `CareerStore` (UserDefaults, JSON; a career from
 another version is dropped): the scene is given the career before each

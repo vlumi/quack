@@ -95,6 +95,16 @@ extension Run {
         offers.isEmpty ? nil : offers[chosenOffer % offers.count]
     }
 
+    /// The way a plane on the ground would best take off, 1 right or -1 left:
+    /// the shorter way round to where the job aboard or being picked goes, and
+    /// the way it faces when there is no job.
+    public func takeOffWay(for plane: PlaneState) -> Double {
+        guard let to = (contract ?? chosen)?.to else { return plane.direction }
+        let field = model.strip.airfields[to]
+        let ahead = model.strip.offset(from: plane.x, to: field.start + field.length / 2)
+        return ahead == 0 ? plane.direction : (ahead > 0 ? 1 : -1)
+    }
+
     /// Where the contract aboard goes, as the field's index.
     public var destination: Airfield? {
         guard let contract else { return nil }

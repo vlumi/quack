@@ -177,7 +177,7 @@ extension AirfieldModel {
             // In the air the speed is airspeed; the ground-level wind carries
             // the rest, so the plane leaves the ground at the speed it rolled.
             s.speed = airspeed
-            phase = .flying
+            phase = .climbOut(remaining: landing.climbOutTime)
             return .liftoff
         }
         return nil

@@ -21,6 +21,8 @@ the first match).
 
 ### Unreleased (next build)
 
+- Taking off is more obvious. One big Take off button points toward your job's destination, with a small one for the other way. The thumb pads stay on screen while you are parked and say what they do: pull down to climb, hold to fire. Touching them on the ground makes the Take off button pulse.
+- After lift-off the plane climbs out by itself for a moment before the stick is yours; moving the stick takes over at once.
 - A new app icon: the courier plane drawn from its 3D model, climbing over the hills with the duck at the stick.
 
 ### build 10 — 2026-12-22

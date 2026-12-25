@@ -61,6 +61,26 @@ final class CourierTests: XCTestCase {
         XCTAssertEqual(p.chosen, p.offers[0])
     }
 
+    func testTheTakeOffWayIsTheShorterWayToTheJobAndTheWayItFacesWithoutOne() {
+        var p = day()
+        let strip = p.model.strip
+        for i in p.offers.indices {
+            p.pick(i)
+            let to = strip.airfields[p.offers[i].to]
+            let ahead = strip.offset(from: p.plane.x, to: to.start + to.length / 2)
+            XCTAssertEqual(p.takeOffWay(for: p.plane), ahead > 0 ? 1 : -1)
+        }
+        p.offers = []
+        XCTAssertEqual(p.takeOffWay(for: p.plane), 1, "facing right, nowhere to go")
+        var left = p.plane
+        left.heading = .pi
+        XCTAssertEqual(p.takeOffWay(for: left), -1)
+        p.contract = Contract(kind: .mail, from: 0, to: 1, fare: 10, window: 60)
+        let one = strip.airfields[1]
+        let ahead = strip.offset(from: left.x, to: one.start + one.length / 2)
+        XCTAssertEqual(p.takeOffWay(for: left), ahead > 0 ? 1 : -1, "the bag aboard decides")
+    }
+
     func testPickingFromTheBoardAndTheGunStaysQuietOnTheGround() {
         var p = day()
         p.pick(1)

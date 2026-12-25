@@ -186,7 +186,7 @@ public struct Run: Equatable, Sendable {
             balloons[i].y = max(balloons[i].y, model.strip.groundHeight(at: balloons[i].x) + 18)
         }
         switch phase {
-        case .flying, .approach, .goAround: break
+        case .flying, .approach, .goAround, .climbOut: break
         default:
             phase = .parked(repair: 0)
             plane = model.parkingSpot
